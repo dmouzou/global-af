@@ -41,7 +41,7 @@ export const WithdrawalModal: React.FC<{ open: boolean; onClose: () => void }> =
         <fieldset>
           <legend className="text-sm font-bold">Opérateur de réception</legend>
           <div className="mt-2 grid grid-cols-2 gap-2.5">
-            {OPERATORS.map(op => (
+            {OPERATORS.filter(op => selectedCountry.operators.includes(op)).map(op => (
               <button type="button" key={op} onClick={() => setOperator(op)} aria-pressed={operator === op}
                 className={`flex items-center gap-2.5 rounded-2xl border-2 p-2.5 text-left transition ${operator === op ? 'border-wax bg-wax/8' : 'border-ink/10 hover:border-ink/30'}`}>
                 <OperatorLogo operator={op} variant="icon" size="sm" />

@@ -28,7 +28,7 @@ export const WaveLogo: React.FC<LogoProps> = ({
   const ImgEl = (
     <img
       src="/logos/wave.svg"
-      alt="Logo Wave Côte d'Ivoire"
+      alt="Logo Wave"
       className={`${sizeMap.img} object-contain rounded-xl shadow-2xs shrink-0 transition-transform group-hover:scale-105`}
     />
   );
@@ -42,8 +42,8 @@ export const WaveLogo: React.FC<LogoProps> = ({
       <div className={`p-3 bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-[#00C2E0] transition-all flex items-center gap-3 group ${className}`}>
         {ImgEl}
         <div>
-          <div className="font-bold text-slate-900 text-xs sm:text-sm">Wave Côte d'Ivoire</div>
-          <div className="text-[11px] text-slate-500">1% transfert & retrait immédiat</div>
+          <div className="font-bold text-slate-900 text-xs sm:text-sm">Wave</div>
+          <div className="text-[11px] text-slate-500">Mobile Money</div>
         </div>
       </div>
     );
@@ -55,7 +55,6 @@ export const WaveLogo: React.FC<LogoProps> = ({
         {ImgEl}
         <div className="flex items-center gap-1">
           <span className="font-black text-[#003B73] text-xs">Wave</span>
-          <span className="text-[10px] font-bold text-[#00C2E0] uppercase">CI</span>
         </div>
       </div>
     );
@@ -68,7 +67,6 @@ export const WaveLogo: React.FC<LogoProps> = ({
         <div className="flex flex-col text-left leading-none">
           <div className="flex items-center gap-1.5">
             <span className="font-black text-sm tracking-tight text-[#003B73]">Wave</span>
-            <span className="text-[9px] font-black uppercase px-1 py-0.5 rounded bg-[#00C2E0]/20 text-[#003B73]">CI</span>
           </div>
           <span className="text-[10px] text-slate-500 font-medium mt-0.5">1,5% frais de transfert</span>
         </div>
@@ -98,7 +96,7 @@ export const OrangeMoneyLogo: React.FC<LogoProps> = ({
   const ImgEl = (
     <img
       src="/logos/orange-money.svg"
-      alt="Logo Orange Money Côte d'Ivoire"
+      alt="Logo Orange Money"
       className={`${sizeMap.img} object-contain rounded-xl shadow-2xs shrink-0 transition-transform group-hover:scale-105`}
     />
   );
@@ -168,7 +166,7 @@ export const MtnMoMoLogo: React.FC<LogoProps> = ({
   const ImgEl = (
     <img
       src="/logos/mtn-momo.png"
-      alt="Logo MTN MoMo Côte d'Ivoire"
+      alt="Logo MTN MoMo"
       className={`${sizeMap.img} object-contain rounded-xl shadow-2xs shrink-0 transition-transform group-hover:scale-105`}
     />
   );
@@ -210,7 +208,7 @@ export const MtnMoMoLogo: React.FC<LogoProps> = ({
             <span className="font-black text-sm tracking-tight text-[#002B49]">MTN</span>
             <span className="font-black text-xs text-[#004F71] bg-[#FFCC00] px-1 py-0.5 rounded">MoMo</span>
           </div>
-          <span className="text-[10px] text-slate-500 font-medium mt-0.5">Côte d'Ivoire</span>
+          <span className="text-[10px] text-slate-500 font-medium mt-0.5">Mobile Money</span>
         </div>
       )}
     </div>
@@ -238,7 +236,7 @@ export const MoovMoneyLogo: React.FC<LogoProps> = ({
   const ImgEl = (
     <img
       src="/logos/moov-africa.svg"
-      alt="Logo Moov Africa Côte d'Ivoire"
+      alt="Logo Moov Africa"
       className={`${sizeMap.img} object-contain rounded-xl shadow-2xs shrink-0 transition-transform group-hover:scale-105`}
     />
   );
@@ -253,7 +251,7 @@ export const MoovMoneyLogo: React.FC<LogoProps> = ({
         {ImgEl}
         <div>
           <div className="font-bold text-slate-900 text-xs sm:text-sm">Moov Africa</div>
-          <div className="text-[11px] text-slate-500">Moov Money Côte d'Ivoire</div>
+          <div className="text-[11px] text-slate-500">Moov Money</div>
         </div>
       </div>
     );

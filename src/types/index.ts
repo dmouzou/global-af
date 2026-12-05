@@ -27,7 +27,7 @@ export type AppView =
   | 'cookies'
   | 'mentions';
 
-export type CountryCode = 'CI' | 'SN' | 'CM' | 'BF';
+export type CountryCode = 'CI' | 'SN' | 'ML' | 'BF' | 'BJ' | 'TG';
 
 export interface CountryConfig {
   code: CountryCode;

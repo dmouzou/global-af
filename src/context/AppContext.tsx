@@ -1,3 +1,5 @@
+import { isCountryCode } from '../data/countryMeta';
+import { useCountries } from '../lib/useCountries';
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import {
   User,
@@ -383,7 +385,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   } | null>(null);
 
   const [selectedCountryCode, setSelectedCountryCode] = useState<CountryCode>('CI');
-  const selectedCountry = COUNTRIES_CONFIG[selectedCountryCode] || COUNTRIES_CONFIG.CI;
+  // Règles du pays lues en direct (retrait minimum, frais, opérateurs) ; le repli statique ne couvre que la Côte d'Ivoire.
+  const liveCountries = useCountries();
+  const selectedCountry: CountryConfig = liveCountries.all.find(c => c.code === selectedCountryCode) || COUNTRIES_CONFIG[selectedCountryCode] || COUNTRIES_CONFIG.CI;
 
   // Données personnelles : lues UNIQUEMENT depuis Firestore pour l'utilisateur connecté.
   const [ledger, setLedger] = useState<LedgerEntry[]>([]);
@@ -524,7 +528,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           bio: d.bio || '',
           memberNumber: d.memberNumber || undefined
         });
-        if (d.country && COUNTRIES_CONFIG[d.country as CountryCode]) {
+        if (d.country && isCountryCode(d.country)) {
           setSelectedCountryCode(d.country as CountryCode);
         }
         setIsLoadingAuth(false);

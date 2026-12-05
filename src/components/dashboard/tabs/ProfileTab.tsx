@@ -8,7 +8,7 @@ type Op = 'Wave' | 'Orange Money' | 'MTN MoMo' | 'Moov Money';
 const PLAN: Record<string, string> = { free: 'Compte gratuit', standard: 'Pass membre', premium: 'VIP Premium', business: 'Business' };
 
 export const ProfileTab: React.FC = () => {
-  const { currentUser, updateProfile } = useApp();
+  const { currentUser, updateProfile, selectedCountry } = useApp();
   const [first, setFirst] = useState('');
   const [last, setLast] = useState('');
   const [city, setCity] = useState('');
@@ -67,7 +67,7 @@ export const ProfileTab: React.FC = () => {
               <div className="mt-1.5 flex items-center gap-3 rounded-2xl border border-ink/15 bg-white px-3 py-1.5">
                 <OperatorLogo operator={op} variant="icon" size="xs" />
                 <select value={op} onChange={e => setOp(e.target.value as Op)} className="min-h-10 w-full bg-transparent text-[15px] outline-none">
-                  <option value="Wave">Wave Côte d'Ivoire</option><option value="Orange Money">Orange Money</option><option value="MTN MoMo">MTN MoMo</option><option value="Moov Money">Moov Money</option>
+                  {['Wave', 'Orange Money', 'MTN MoMo', 'Moov Money'].filter(o => selectedCountry.operators.includes(o) || o === op).map(o => <option key={o} value={o}>{o}</option>)}
                 </select>
               </div>
             </label>

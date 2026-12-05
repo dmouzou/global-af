@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { CalendarClock, Plus } from 'lucide-react';
 import { useApp, NewMission } from '../../../context/AppContext';
 import { Task, TaskCategory, UserLevel } from '../../../types';
+import { useCountries } from '../../../lib/useCountries';
+import { COUNTRY_META } from '../../../data/countryMeta';
 import { Btn, EmptyState, fcfa, inputCls, Modal, PageTitle, Panel, Pill } from '../../dashboard/ui';
 
 const CATEGORIES: { id: TaskCategory; label: string }[] = [
@@ -22,6 +24,7 @@ const EMPTY: Form = { title: '', category: 'survey', reward: 600, quota: 100, de
 
 export const AdminMissions: React.FC = () => {
   const { adminMissions, createTaskAdmin, setMissionStatusAdmin, selectedCountry } = useApp();
+  const { all: allCountries } = useCountries();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [f, setF] = useState<Form>(EMPTY);
@@ -96,7 +99,21 @@ export const AdminMissions: React.FC = () => {
           <label className="text-sm font-bold">Consigne 2<input value={f.inst2} onChange={e => set('inst2', e.target.value)} className={inputCls} /></label>
           <label className="text-sm font-bold">Début<input required type="date" value={f.start} onChange={e => set('start', e.target.value)} className={inputCls} /></label>
           <label className="text-sm font-bold">Fin<input required type="date" value={f.end} onChange={e => set('end', e.target.value)} className={inputCls} /></label>
-          <label className="text-sm font-bold">Pays (codes ISO)<input required value={f.countries} onChange={e => set('countries', e.target.value)} className={`${inputCls} font-mono`} /></label>
+          <fieldset className="sm:col-span-2">
+            <legend className="text-sm font-bold">Pays concernés</legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {allCountries.map(c => {
+                const on = f.countries.split(/[\s,;]+/).includes(c.code);
+                return (
+                  <button key={c.code} type="button" aria-pressed={on} onClick={() => { const cur = f.countries.split(/[\s,;]+/).filter(Boolean); set('countries', (on ? cur.filter(x => x !== c.code) : [...cur, c.code]).join(', ')); }}
+                    className={`min-h-10 rounded-full px-4 text-sm font-bold ring-1 transition ${on ? 'bg-ink text-white ring-ink' : 'bg-white text-ink/70 ring-ink/15 hover:ring-ink/40'}`}>
+                    {COUNTRY_META[c.code].flag} {COUNTRY_META[c.code].name.fr}{!c.enabled && <span className="ml-1 text-[11px] font-semibold opacity-70">(fermé)</span>}
+                  </button>
+                );
+              })}
+            </div>
+            <input required readOnly tabIndex={-1} aria-hidden="true" value={f.countries} className="sr-only" />
+          </fieldset>
           <label className="text-sm font-bold">Niveau requis<select value={f.level} onChange={e => set('level', e.target.value as UserLevel)} className={inputCls}>{LEVELS.map(l => <option key={l}>{l}</option>)}</select></label>
           <label className="text-sm font-bold">Plateforme (facultatif)<select value={f.platform} onChange={e => set('platform', e.target.value as Form['platform'])} className={inputCls}><option value="">Aucune</option>{['Web', 'YouTube', 'TikTok', 'PlayStore', 'Autre'].map(p => <option key={p}>{p}</option>)}</select></label>
           <label className="text-sm font-bold">Lien https (facultatif)<input type="url" value={f.url} onChange={e => set('url', e.target.value)} placeholder="https://…" className={inputCls} /></label>

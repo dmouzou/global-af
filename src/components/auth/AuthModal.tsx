@@ -3,6 +3,8 @@ import { useApp } from '../../context/AppContext';
 import { LegalDocument } from '../public/LegalDocument';
 import { ArrowLeft, ArrowRight, BookOpen, Briefcase, Check, Eye, EyeOff, Mail, ShieldCheck, Smartphone, Users, X } from 'lucide-react';
 import { CountryCode } from '../../types';
+import { COUNTRY_META } from '../../data/countryMeta';
+import { useCountries } from '../../lib/useCountries';
 import { BrandLogo } from '../common/BrandLogo';
 import { BabiMood, BabiProp, BabiVector } from '../brand/BabiVector';
 import { ScarfRibbon, WaxPattern } from '../brand/Illustrations';
@@ -58,7 +60,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMo
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [country] = useState<CountryCode>('CI');
+  const { open: openCountries, all: allCountries } = useCountries();
+  const [country, setCountry] = useState<CountryCode>('CI');
   // Code parrain : prérempli depuis le lien de parrainage (?ref=CODE).
   const [referralCode, setReferralCode] = useState(() => {
     const ref = new URLSearchParams(window.location.search).get('ref') || '';
@@ -94,6 +97,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMo
   useEffect(() => { scroller.current?.scrollTo({ top: 0 }); }, [mode, signupStep, onboardingStep]);
 
   if (!isOpen) return null;
+  // Le pays choisi doit rester parmi les pays ouverts ; sinon, le premier.
+  const countryCfg = openCountries.find(c => c.code === country) ?? openCountries[0] ?? allCountries[0];
+  const noCountryOpen = openCountries.length === 0;
+  const meta = COUNTRY_META[countryCfg.code];
 
   const switchMode = (m: Mode) => { setAuthError(null); setForgotInfo(null); setSignupStep(1); setMode(m); };
 
@@ -137,7 +144,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMo
     }
     setIsSubmitting(true);
     try {
-      const res = await signup({ email, password, firstName, lastName, country: 'CI', phone, birthDate, acceptedTerms: true, referralCode: referralCode || undefined });
+      const res = await signup({ email, password, firstName, lastName, country: countryCfg.code, phone, birthDate, acceptedTerms: true, referralCode: referralCode || undefined });
       if (res.success) { setMode('verify'); } else { setAuthError(res.error || 'Erreur lors de la création du compte.'); }
     } catch (err: any) {
       setAuthError(err.message || 'Erreur lors de la création du compte.');
@@ -235,7 +242,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMo
             )}
 
             {/* ── Inscription, étape 1 : identité et contact ── */}
-            {mode === 'signup' && signupStep === 1 && (
+            {mode === 'signup' && signupStep === 1 && noCountryOpen && (
+              <div className="space-y-4">
+                <h1 className="font-display text-3xl font-extrabold leading-tight">Inscriptions fermées</h1>
+                <p className="text-[15px] leading-relaxed text-ink/65">Les inscriptions ne sont pas ouvertes pour le moment. Écrivez-nous à contact@ahglobal.com pour être prévenu de l'ouverture dans votre pays.</p>
+                <button type="button" onClick={() => switchMode('login')} className="inline-flex min-h-11 items-center gap-2 font-bold text-wax-deep hover:underline">J'ai déjà un compte : me connecter</button>
+              </div>
+            )}
+            {mode === 'signup' && signupStep === 1 && !noCountryOpen && (
               <form onSubmit={e => { e.preventDefault(); setAuthError(null); setSignupStep(2); }} className="space-y-5">
                 <div><p className="text-[13px] font-bold uppercase tracking-[0.14em] text-leaf">Étape 1 sur 2</p>
                   <div className="mt-2 flex gap-1.5" aria-hidden="true"><span className="h-1.5 flex-1 rounded-full bg-wax" /><span className="h-1.5 flex-1 rounded-full bg-ink/10" /></div>
@@ -244,10 +258,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMo
                   <Field label="Prénom"><input required autoFocus value={firstName} onChange={e => setFirstName(e.target.value)} autoComplete="given-name" className={inputCls} /></Field>
                   <Field label="Nom"><input required value={lastName} onChange={e => setLastName(e.target.value)} autoComplete="family-name" className={inputCls} /></Field>
                 </div>
-                <Field label="Numéro Mobile Money" hint="Utilisé pour vos retraits. Il ne pourra plus être modifié en ligne.">
+                {openCountries.length > 1 && (
+                  <Field label="Pays de résidence" hint="Votre numéro Mobile Money doit être de ce pays.">
+                    <select value={countryCfg.code} onChange={e => setCountry(e.target.value as CountryCode)} className={inputCls}>
+                      {openCountries.map(c => <option key={c.code} value={c.code}>{COUNTRY_META[c.code].flag} {COUNTRY_META[c.code].name.fr}</option>)}
+                    </select>
+                  </Field>
+                )}
+                <Field label="Numéro Mobile Money" hint={meta.phoneHint ?? 'Utilisé pour vos retraits. Il ne pourra plus être modifié en ligne.'}>
                   <div className="mt-1.5 flex">
-                    <span className="grid shrink-0 place-items-center rounded-l-2xl border border-r-0 border-ink/15 bg-mist px-3.5 text-sm font-bold text-ink/65">CI +225</span>
-                    <input type="tel" required value={phone} onChange={e => setPhone(e.target.value)} autoComplete="tel-national" inputMode="tel" placeholder="07 00 00 00 00" className="w-full min-w-0 rounded-r-2xl border border-ink/15 bg-white px-4 py-3 text-[15px] outline-none focus:border-wax" />
+                    <span className="grid shrink-0 place-items-center rounded-l-2xl border border-r-0 border-ink/15 bg-mist px-3.5 text-sm font-bold text-ink/65">{meta.flag} {countryCfg.phonePrefix}</span>
+                    <input type="tel" required value={phone} onChange={e => setPhone(e.target.value)} autoComplete="tel-national" inputMode="tel" placeholder={meta.phoneExample} className="w-full min-w-0 rounded-r-2xl border border-ink/15 bg-white px-4 py-3 text-[15px] outline-none focus:border-wax" />
                   </div>
                 </Field>
                 <Field label="Adresse e-mail" hint="Un lien de confirmation vous sera envoyé."><input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" inputMode="email" className={inputCls} /></Field>

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { fmtPct, PublicRates, usePublicRates } from '../../lib/useRates';
+import { useCountries } from '../../lib/useCountries';
+import { COUNTRY_META } from '../../data/countryMeta';
 import { ArrowRight, BookOpen, Check, ChevronDown, Dices, Lock, Scale, ShieldCheck, Sparkles, UserCheck } from 'lucide-react';
 import { Task } from '../../types';
 import { OperatorLogo } from '../common/OperatorLogo';
@@ -37,8 +39,8 @@ const faqsFor = (r: PublicRates) => [
     a: "L'inscription est gratuite. Pour participer aux missions rémunérées, suivre les formations et demander un retrait, un Pass actif est nécessaire : le Pass d'entrée (rétractation possible) ou un abonnement VIP Premium. Le prix et le contenu sont affichés avant tout paiement. Aucun gain n'est garanti : ne payez jamais dans l'espoir d'un revenu, ni en vous endettant.",
   },
   {
-    q: "Quels opérateurs Mobile Money sont acceptés en Côte d'Ivoire ?",
-    a: "Les paiements d'offres se font sur une page sécurisée (CinetPay) par Mobile Money (Wave, Orange Money, MTN MoMo, Moov Money) ou par carte bancaire Visa. Les retraits de gains se font vers un compte Mobile Money ; le montant minimum et les frais sont affichés avant validation.",
+    q: "Quels opérateurs Mobile Money sont acceptés ?",
+    a: "Selon votre pays : Wave, Orange Money, MTN MoMo et Moov Money (la liste exacte de votre pays s'affiche au paiement et au retrait). Les paiements d'offres se font sur une page sécurisée (CinetPay) ; les retraits de gains se font vers un compte Mobile Money, avec le montant minimum et les frais affichés avant validation.",
   },
   {
     q: `Comment s'applique le droit de rétractation de ${r.retractionDays} jours ?`,
@@ -60,6 +62,7 @@ const Eyebrow: React.FC<{ children: React.ReactNode; dark?: boolean }> = ({ chil
 export const LandingPage: React.FC<LandingPageProps> = ({ onGoToDashboard, onOpenAuth, onSelectTask, onNavigatePage }) => {
   const { tasks, ethicalIndicators } = useApp();
   const rates = usePublicRates();
+  const { open: openCountries } = useCountries();
   const FAQS = faqsFor(rates);
   const [faqOpen, setFaqOpen] = useState<number | null>(0);
   const go = (page: string) => (onNavigatePage ? onNavigatePage(page) : onGoToDashboard());
@@ -73,10 +76,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGoToDashboard, onOpe
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-12 lg:gap-6 lg:px-8 lg:pb-24 lg:pt-16">
           <div className="lg:col-span-7">
             <p className="inline-flex items-center gap-2.5 rounded-full border border-ink/10 bg-white px-3.5 py-1.5 text-sm font-semibold text-ink/80 shadow-sm">
-              <span className="flex h-3 w-5 overflow-hidden rounded-[3px] ring-1 ring-ink/15" aria-hidden="true">
-                <i className="h-full w-1/3 bg-wax" /><i className="h-full w-1/3 bg-white" /><i className="h-full w-1/3 bg-leaf" />
-              </span>
-              Lancement en Côte d'Ivoire
+              <span className="flex gap-1 text-base leading-none" aria-hidden="true">{openCountries.map(c => <span key={c.code}>{COUNTRY_META[c.code].flag}</span>)}</span>
+              {openCountries.length > 1 ? `Disponible dans ${openCountries.length} pays d'Afrique de l'Ouest` : `Lancement en ${openCountries[0]?.name ?? "Côte d'Ivoire"}`}
             </p>
             <h1 className="mt-6 text-balance font-display text-[clamp(2.4rem,5vw,3.9rem)] font-extrabold leading-[1.02] text-ink">
               Missions, formations et retraits Mobile Money, au même endroit.
