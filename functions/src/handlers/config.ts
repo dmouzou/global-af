@@ -10,6 +10,7 @@ import {
   applyCountryPatch, applyPlatformPatch, assertConfigReason, FieldChange,
 } from "../domain/configEdit";
 import {completeCountry, completePlatform} from "../domain/defaults";
+import {buildCountryDoc, WEST_AFRICA_CATALOG} from "../domain/countries";
 
 /**
  * Applique un patch ; si le seul effet est de compléter des champs absents,
@@ -115,3 +116,38 @@ export const adminUpdateCountryConfig = onCall(
       });
     });
   });
+
+/**
+ * Crée dans la base les pays du catalogue ouest-africain qui n'existent pas
+ * encore, FERMÉS (aucun n'est ouvert sans décision explicite). Ne modifie
+ * jamais un pays existant. Super administrateur uniquement.
+ */
+export const adminEnsureCountries = onCall(async (request: CallableRequest) => {
+  return guard(async () => {
+    const actorUid = requireSuperAdmin(request);
+    const created: string[] = [];
+    for (const entry of WEST_AFRICA_CATALOG) {
+      const ref = db.collection("countries").doc(entry.code);
+      await db.runTransaction(async (tx) => {
+        const snap = await tx.get(ref);
+        if (snap.exists) {
+          // Un pays existant n'est pas modifié ; on y ajoute seulement son nom.
+          if (!(snap.data() as CountryConfig).name) {
+            tx.update(ref, {name: entry.name});
+          }
+          return;
+        }
+        tx.create(ref, buildCountryDoc(entry, false));
+        created.push(entry.code);
+      });
+    }
+    if (created.length > 0) {
+      await writeAudit({
+        actorUid, actorRole: "super_admin", action: "config.countries_added",
+        target: "countries", rule: "section 21",
+        details: {created: created.join(","), opened: "none"},
+      });
+    }
+    return {created};
+  });
+});

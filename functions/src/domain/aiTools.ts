@@ -20,7 +20,7 @@ export const AI_INPUT_LIMITS: Record<AiTool, number> = {
  */
 export const AI_SYSTEM_INSTRUCTION =
   "Tu es l'assistant de rédaction d'AH GLOBAL, destiné à des " +
-  "entrepreneurs et vendeurs en Côte d'Ivoire. Tu écris en français clair, " +
+  "entrepreneurs et vendeurs en Afrique de l'Ouest francophone. Tu écris en français clair, " +
   "adapté à l'Afrique de l'Ouest (WhatsApp, Facebook).\n" +
   "RÈGLES ABSOLUES :\n" +
   "1. N'invente AUCUN fait : ni prix, ni délai, ni garantie, ni avis client, " +
@@ -115,7 +115,7 @@ export function buildAiRequest(tool: AiTool, input: string, tone: string):
 }
 
 /**
- * Clé du compteur quotidien par outil (Côte d'Ivoire = UTC+0).
+ * Clé du compteur quotidien par outil (jour UTC).
  * @param {string} uid Membre.
  * @param {string | Date} toolOrDate Outil IA ou date (pour rétrocompatibilité).
  * @param {Date} [maybeDate] Instant courant si tool est passé en 2e argument.

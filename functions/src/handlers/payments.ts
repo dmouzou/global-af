@@ -1,3 +1,4 @@
+import {assertProviderServesCountry} from "../domain/countries";
 import {FieldValue, Timestamp} from "firebase-admin/firestore";
 import {CallableRequest, HttpsError, onCall, onRequest} from "firebase-functions/v2/https";
 import {onSchedule} from "firebase-functions/v2/scheduler";
@@ -160,6 +161,7 @@ export const initiateOnlinePayment = onCall(
           "Le paiement en ligne n'est pas encore configuré.");
       }
       const provider = activeProvider();
+      assertProviderServesCountry(provider, user.country);
       const paymentId = newPaymentId();
       const paymentRef = db.collection("payments").doc(paymentId);
       const record: PaymentRecord = {

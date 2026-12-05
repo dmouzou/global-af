@@ -23,6 +23,7 @@ export {runAiTool} from "./handlers/ai";
 export {
   adminUpdatePlatformConfig,
   adminUpdateCountryConfig,
+  adminEnsureCountries,
 } from "./handlers/config";
 export {
   adminSaveMission,

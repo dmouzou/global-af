@@ -95,6 +95,8 @@ export interface WithdrawalRules {
 
 export interface CountryConfig {
   code: string;
+  /** Nom d'affichage (français / anglais). */
+  name?: {fr: string; en: string};
   enabled: boolean;
   currency: string;
   /** Indicatif sans « + », ex. "225". */

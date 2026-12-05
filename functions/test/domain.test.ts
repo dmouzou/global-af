@@ -205,7 +205,7 @@ describe("téléphone et parrainage", () => {
   });
   it("génère des codes valides et normalise la saisie", () => {
     const code = generateReferralCode("ci");
-    expect(code).toMatch(/^GAF-CI-[A-Z0-9]{6}$/);
+    expect(code).toMatch(/^AH-CI-[A-Z0-9]{6}$/);
     expect(normalizeReferralCode(` ${code.toLowerCase()} `)).toBe(code);
     expect(normalizeReferralCode("nimporte quoi")).toBeNull();
   });
