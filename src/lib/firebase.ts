@@ -234,3 +234,8 @@ export const adminReviewSubmissionCallable = httpsCallable<
   { submissionId: string; action: 'approve' | 'reject'; feedback?: string },
   { submissionId: string; status: string }
 >(functions, 'adminReviewSubmission');
+
+export const adminEnsureCountriesCallable = httpsCallable<Record<string, never>, { created: string[] }>(
+  functions,
+  'adminEnsureCountries'
+);

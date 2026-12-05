@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { collection, doc, getDoc, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
-import { db, adminUpdateCountryConfigCallable, adminUpdatePlatformConfigCallable } from '../../../lib/firebase';
+import { db, adminEnsureCountriesCallable, adminUpdateCountryConfigCallable, adminUpdatePlatformConfigCallable } from '../../../lib/firebase';
 import { Btn, inputCls, PageTitle, Panel, Pill } from '../../dashboard/ui';
 import { ActionDialog } from '../ActionDialog';
+import { useCountries } from '../../../lib/useCountries';
+import { COUNTRY_META } from '../../../data/countryMeta';
 
 interface Platform {
   retractionDays: number; subscriptionDays: number; refundFeeBps: number;
@@ -38,19 +40,38 @@ export const AdminSettings: React.FC = () => {
   // formulaire (chaînes pour une saisie fluide)
   const [f, setF] = useState<Record<string, string>>({});
   const [enabled, setEnabled] = useState(true);
+  const [countryCode, setCountryCode] = useState('CI');
+  const [missing, setMissing] = useState<string[]>([]);
+  const { all: allCountries } = useCountries();
+  const [ensureBusy, setEnsureBusy] = useState(false);
   const [pending, setPending] = useState<{ scope: 'platform' | 'country'; patch: Record<string, unknown>; summary: string[] } | null>(null);
   const [flash, setFlash] = useState<{ ok: boolean; text: string } | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const [p, c] = await Promise.all([getDoc(doc(db, 'config', 'platform')), getDoc(doc(db, 'countries', 'CI'))]);
-      if (!p.exists() || !c.exists()) { setLoadError("La configuration n'existe pas encore : lancez le script de seed."); return; }
+      const [p, c] = await Promise.all([getDoc(doc(db, 'config', 'platform')), getDoc(doc(db, 'countries', countryCode))]);
+      if (!p.exists()) { setLoadError("La configuration plateforme n'existe pas encore : lancez le script de seed."); return; }
+      if (!c.exists()) { setLoadError("Ce pays n'existe pas encore dans la base : utilisez « Ajouter les pays d'Afrique de l'Ouest »."); return; }
       const pd = p.data() as Platform; const cd = c.data() as Country;
+      // Champs absents d'un ancien document : on le dit, on ne les invente pas en silence.
+      const absent: string[] = [];
+      const chk = (ok: boolean, label: string) => { if (!ok) absent.push(label); };
+      chk(pd.affiliation?.level1Bps !== undefined, 'Commission sur le Pass');
+      chk(pd.affiliation?.level2Bps !== undefined, 'Commission sur la 1re commande');
+      chk(pd.affiliation?.maxTotalBps !== undefined, 'Plafond de commission');
+      chk(pd.refundFeeBps !== undefined, 'Frais de remboursement');
+      chk(pd.retractionDays !== undefined, 'Délai de rétractation');
+      chk(pd.subscriptionDays !== undefined, "Durée d'abonnement");
+      chk(pd.aiDailyQuota?.standard !== undefined && pd.aiDailyQuota?.premium !== undefined && pd.aiDailyQuota?.business !== undefined, 'Quotas IA');
+      chk(cd.withdrawal?.minAmount !== undefined, 'Retrait minimum');
+      chk(cd.withdrawal?.feeBps !== undefined, 'Frais de retrait');
+      setMissing(absent);
       setPlatform(pd); setCountry(cd); setEnabled(cd.enabled);
+      // Valeurs proposées pour un champ absent = valeurs du seed (domain/defaults.ts).
       setF({
         l1: String(pct(pd.affiliation?.level1Bps ?? 1000)),
         l2: String(pct(pd.affiliation?.level2Bps ?? 500)),
-        cap: String(pct(pd.affiliation?.maxTotalBps ?? 1500)),
+        cap: String(pct(pd.affiliation?.maxTotalBps ?? 1000)),
         refund: String(pct(pd.refundFeeBps ?? 300)),
         retr: String(pd.retractionDays ?? 7),
         sub: String(pd.subscriptionDays ?? 30),
@@ -66,7 +87,8 @@ export const AdminSettings: React.FC = () => {
       console.error('AdminSettings load error:', err);
       setLoadError('Lecture de la configuration impossible.');
     }
-  }, []);
+  }, [countryCode]);
+
   useEffect(() => { load(); }, [load]);
   useEffect(() => onSnapshot(query(collection(db, 'configHistory'), orderBy('createdAt', 'desc'), limit(20)), snap =>
     setHistory(snap.docs.map(d => { const x = d.data() as any; return { id: d.id, scope: x.scope, reason: x.reason, changes: x.changes || [], createdAt: x.createdAt?.toDate ? x.createdAt.toDate().toLocaleString('fr-FR') : '' }; })), () => {}), []);
@@ -78,25 +100,25 @@ export const AdminSettings: React.FC = () => {
     if (!platform || !country) return;
     const patch: Record<string, unknown> = {}; const summary: string[] = [];
     const add = (path: string, label: string, from: unknown, to: unknown, target: Record<string, unknown>, key: string, sub?: string) => {
-      if (from === to) return;
+      if (from === to && from !== undefined) return;
       if (sub) { (target[sub] = (target[sub] as Record<string, unknown>) || {}); (target[sub] as Record<string, unknown>)[key] = to; } else target[key] = to;
       summary.push(`${label} : ${show(path, from)} → ${show(path, to)}`);
     };
     if (scope === 'platform') {
-      add('affiliation.level1Bps', 'Commission sur le Pass', platform.affiliation.level1Bps, bps(n('l1')), patch, 'level1Bps', 'affiliation');
-      add('affiliation.level2Bps', 'Commission sur la 1re commande', platform.affiliation.level2Bps, bps(n('l2')), patch, 'level2Bps', 'affiliation');
-      add('affiliation.maxTotalBps', 'Plafond de commission', platform.affiliation.maxTotalBps, bps(n('cap')), patch, 'maxTotalBps', 'affiliation');
+      add('affiliation.level1Bps', 'Commission sur le Pass', platform.affiliation?.level1Bps, bps(n('l1')), patch, 'level1Bps', 'affiliation');
+      add('affiliation.level2Bps', 'Commission sur la 1re commande', platform.affiliation?.level2Bps, bps(n('l2')), patch, 'level2Bps', 'affiliation');
+      add('affiliation.maxTotalBps', 'Plafond de commission', platform.affiliation?.maxTotalBps, bps(n('cap')), patch, 'maxTotalBps', 'affiliation');
       add('refundFeeBps', 'Frais de remboursement', platform.refundFeeBps, bps(n('refund')), patch, 'refundFeeBps');
       add('retractionDays', 'Délai de rétractation (jours)', platform.retractionDays, n('retr'), patch, 'retractionDays');
       add('subscriptionDays', "Durée d'abonnement (jours)", platform.subscriptionDays, n('sub'), patch, 'subscriptionDays');
-      add('aiDailyQuota.standard', 'Quota IA Pass', platform.aiDailyQuota.standard, n('qs'), patch, 'standard', 'aiDailyQuota');
-      add('aiDailyQuota.premium', 'Quota IA Premium', platform.aiDailyQuota.premium, n('qp'), patch, 'premium', 'aiDailyQuota');
-      add('aiDailyQuota.business', 'Quota IA Business', platform.aiDailyQuota.business, n('qb'), patch, 'business', 'aiDailyQuota');
+      add('aiDailyQuota.standard', 'Quota IA Pass', platform.aiDailyQuota?.standard, n('qs'), patch, 'standard', 'aiDailyQuota');
+      add('aiDailyQuota.premium', 'Quota IA Premium', platform.aiDailyQuota?.premium, n('qp'), patch, 'premium', 'aiDailyQuota');
+      add('aiDailyQuota.business', 'Quota IA Business', platform.aiDailyQuota?.business, n('qb'), patch, 'business', 'aiDailyQuota');
     } else {
       add('enabled', 'Pays ouvert', country.enabled, enabled, patch, 'enabled');
-      add('withdrawal.minAmount', 'Retrait minimum', country.withdrawal.minAmount, n('wmin'), patch, 'minAmount', 'withdrawal');
-      add('withdrawal.maxAmount', 'Plafond par retrait', country.withdrawal.maxAmount, f.wmax === '' ? null : n('wmax'), patch, 'maxAmount', 'withdrawal');
-      add('withdrawal.feeBps', 'Frais de retrait', country.withdrawal.feeBps, bps(n('wfee')), patch, 'feeBps', 'withdrawal');
+      add('withdrawal.minAmount', 'Retrait minimum', country.withdrawal?.minAmount, n('wmin'), patch, 'minAmount', 'withdrawal');
+      add('withdrawal.maxAmount', 'Plafond par retrait', country.withdrawal?.maxAmount, f.wmax === '' ? null : n('wmax'), patch, 'maxAmount', 'withdrawal');
+      add('withdrawal.feeBps', 'Frais de retrait', country.withdrawal?.feeBps, bps(n('wfee')), patch, 'feeBps', 'withdrawal');
     }
     if (summary.length === 0) { setFlash({ ok: false, text: 'Aucun changement à enregistrer.' }); return; }
     setFlash(null); setPending({ scope, patch, summary });
@@ -106,7 +128,7 @@ export const AdminSettings: React.FC = () => {
     if (!pending) return null;
     try {
       if (pending.scope === 'platform') await adminUpdatePlatformConfigCallable({ patch: pending.patch, reason });
-      else await adminUpdateCountryConfigCallable({ code: 'CI', patch: pending.patch, reason });
+      else await adminUpdateCountryConfigCallable({ code: countryCode, patch: pending.patch, reason });
       setFlash({ ok: true, text: 'Paramètres enregistrés. Ils s’appliquent aux opérations futures ; l’historique a été mis à jour.' });
       await load();
       return null;
@@ -119,6 +141,9 @@ export const AdminSettings: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageTitle title="Paramètres" subtitle="Réservé au super administrateur. Chaque modification exige un motif, est bornée par des plafonds de sécurité, s'applique aux opérations futures seulement et reste dans l'historique." />
+      {missing.length > 0 && (
+        <p role="alert" className="rounded-2xl bg-sun/25 p-4 text-[14px] leading-relaxed"><strong>Configuration incomplète sur le serveur.</strong> Champs absents : {missing.join(', ')}. Les valeurs affichées pour ces champs sont les valeurs du seed : vérifiez-les puis enregistrez pour compléter le document (l'historique l'indiquera). Tant que ce n'est pas fait, des paiements ou des retraits peuvent être refusés.</p>
+      )}
       {flash && <p role={flash.ok ? 'status' : 'alert'} className={`rounded-2xl p-3.5 text-[14px] font-semibold ${flash.ok ? 'bg-leaf/10 text-leaf-deep' : 'bg-rose-50 text-rose-700'}`}>{flash.text}</p>}
 
       <Panel>
@@ -139,7 +164,14 @@ export const AdminSettings: React.FC = () => {
       </Panel>
 
       <Panel>
-        <div className="flex items-center gap-2"><h2 className="font-display text-xl font-extrabold">Pays : Côte d'Ivoire</h2><Pill tone={country.enabled ? 'leaf' : 'rose'}>{country.enabled ? 'Ouvert' : 'Fermé'}</Pill></div>
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="font-display text-xl font-extrabold">Pays</h2>
+          <select aria-label="Pays à configurer" value={countryCode} onChange={e => setCountryCode(e.target.value)} className="min-h-11 rounded-full border border-ink/15 bg-white px-4 text-sm font-bold">
+            {Object.keys(COUNTRY_META).map(code => <option key={code} value={code}>{COUNTRY_META[code as keyof typeof COUNTRY_META].flag} {COUNTRY_META[code as keyof typeof COUNTRY_META].name.fr}{allCountries.find(c => c.code === code)?.enabled ? '' : ' (fermé ou absent)'}</option>)}
+          </select>
+          <Btn kind="ghost" disabled={ensureBusy} onClick={async () => { setEnsureBusy(true); try { const r = await adminEnsureCountriesCallable({}); setFlash({ ok: true, text: r.data.created.length ? `Pays ajoutés (fermés) : ${r.data.created.join(', ')}.` : 'Tous les pays du catalogue existent déjà.' }); await load(); } catch (e: any) { setFlash({ ok: false, text: e?.message || "L'ajout a échoué." }); } setEnsureBusy(false); }}>Ajouter les pays d'Afrique de l'Ouest</Btn>
+        </div>
+        <div className="mt-3 flex items-center gap-2"><Pill tone={country.enabled ? 'leaf' : 'rose'}>{country.enabled ? 'Ouvert' : 'Fermé'}</Pill></div>
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Num label="Retrait minimum" suffix="FCFA" step="100" value={f.wmin} onChange={set('wmin')} />
           <Num label="Plafond par retrait" suffix="FCFA" step="1000" value={f.wmax} onChange={set('wmax')} hint="Vide = aucun plafond" />
