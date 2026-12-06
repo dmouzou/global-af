@@ -82,6 +82,21 @@ service cloud.firestore {
       allow read: if resource.data.status == 'published' || isContent();
       allow write: if false;
     }
+    // Offres d'emploi : la liste complète n'est JAMAIS lisible par le navigateur d'un
+    // membre (elle passe par la fonction listJobs, qui exige un Pass actif). L'équipe
+    // contenu lit la collection ; le public ne lit que l'aperçu anonyme.
+    match /jobs/{id} {
+      allow read: if isContent();
+      allow write: if false;
+    }
+    match /jobsPreview/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /jobReports/{id} {
+      allow read: if isContent();
+      allow write: if false;
+    }
     match /missionSecrets/{id} {
       allow read, write: if false;
     }

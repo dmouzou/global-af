@@ -21,6 +21,12 @@ export {updateMyProfile, setSpendingLimit, getMyAffiliation} from "./handlers/ac
 export {processSubscriptions} from "./handlers/subscriptions";
 export {runAiTool} from "./handlers/ai";
 export {
+  adminSaveJob,
+  adminSetJobStatus,
+  listJobs,
+  reportJob,
+} from "./handlers/jobs";
+export {
   adminUpdatePlatformConfig,
   adminUpdateCountryConfig,
   adminEnsureCountries,
