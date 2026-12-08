@@ -12,8 +12,10 @@ interface NavbarProps {
   onOpenAuth: (mode: 'login' | 'signup') => void;
 }
 
-const LINKS: { view: AppView; label: string; aliases?: AppView[] }[] = [
+const LINKS: { view: AppView; label: string; aliases?: AppView[]; wide?: boolean }[] = [
   { view: 'missions', label: 'Missions' },
+  // Septième lien : la barre desktop ne l'affiche qu'à partir de xl (sinon elle déborde à 1024 px).
+  { view: 'emplois', label: 'Emplois', wide: true },
   { view: 'academie', label: 'Académie', aliases: ['academy'] },
   { view: 'affiliation', label: 'Affiliation' },
   { view: 'outils', label: 'Outils IA', aliases: ['tools'] },
@@ -80,7 +82,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, setCurrentView, onO
                   key={l.view}
                   onClick={() => go(l.view)}
                   aria-current={isActive(l) ? 'page' : undefined}
-                  className={`relative rounded-full px-3.5 py-2 text-[15px] font-semibold transition-colors ${
+                  className={`relative whitespace-nowrap rounded-full px-3.5 py-2 text-[15px] font-semibold transition-colors ${l.wide ? 'hidden xl:block ' : ''}${
                     isActive(l) ? 'bg-ink text-white' : 'text-ink/70 hover:bg-mist hover:text-ink'
                   }`}
                 >

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Bell, BookOpen, Briefcase, FolderDown, Gift, LayoutDashboard, LifeBuoy, MessageSquare, Settings,
+  Bell, BookOpen, Briefcase, Building2, FolderDown, Gift, LayoutDashboard, LifeBuoy, MessageSquare, Settings,
   Smartphone, Sparkles, User as UserIcon, Users, Wallet as WalletIcon,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
@@ -14,6 +14,7 @@ import { ActivationModal, ActivationPlan } from './modals/ActivationModal';
 import { TaskProofModal } from './modals/TaskProofModal';
 import { OverviewTab } from './tabs/OverviewTab';
 import { TasksTab } from './tabs/TasksTab';
+import { JobsTab } from './tabs/JobsTab';
 import { WalletTab } from './tabs/WalletTab';
 import { WithdrawalsTab } from './tabs/WithdrawalsTab';
 import { TeamTab } from './tabs/TeamTab';
@@ -32,7 +33,7 @@ interface MemberDashboardProps {
   onNavigatePublic?: () => void;
 }
 
-type TabId = 'overview' | 'tasks' | 'wallet' | 'withdrawals' | 'team' | 'community' | 'academy' | 'ai_tools' | 'vcf' | 'bonus' | 'profile' | 'notifications' | 'support' | 'settings';
+type TabId = 'overview' | 'tasks' | 'jobs' | 'wallet' | 'withdrawals' | 'team' | 'community' | 'academy' | 'ai_tools' | 'vcf' | 'bonus' | 'profile' | 'notifications' | 'support' | 'settings';
 
 export const MemberDashboard: React.FC<MemberDashboardProps> = ({ onOpenAuth, onNavigatePublic }) => {
   const { currentUser, logout, wallet, notifications } = useApp();
@@ -70,6 +71,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({ onOpenAuth, on
   const navItems: NavItem[] = [
     { id: 'overview', label: 'Accueil', icon: LayoutDashboard, group: 'Mon activité' },
     { id: 'tasks', label: 'Missions', icon: Briefcase, group: 'Mon activité' },
+    { id: 'jobs', label: 'Emplois', icon: Building2, group: 'Mon activité' },
     { id: 'wallet', label: 'Portefeuille', icon: WalletIcon, group: 'Mon activité' },
     { id: 'withdrawals', label: 'Retraits', icon: Smartphone, group: 'Mon activité' },
     { id: 'team', label: 'Équipe et affiliation', icon: Users, group: 'Réseau' },
@@ -101,10 +103,11 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({ onOpenAuth, on
         <Banners
           onActivate={() => activate('standard')}
           onRenew={() => activate('premium')}
-          showActivation={!['tasks', 'withdrawals', 'academy', 'ai_tools'].includes(activeTab)}
+          showActivation={!['tasks', 'jobs', 'withdrawals', 'academy', 'ai_tools'].includes(activeTab)}
         />
         {activeTab === 'overview' && <OverviewTab onNavigate={go} onSelectTask={setSelectedTask} onWithdraw={() => setWithdrawOpen(true)} />}
         {activeTab === 'tasks' && <TasksTab onSelectTask={setSelectedTask} onActivate={activate} />}
+        {activeTab === 'jobs' && <JobsTab onActivate={activate} />}
         {activeTab === 'wallet' && <WalletTab onWithdraw={() => setWithdrawOpen(true)} />}
         {activeTab === 'withdrawals' && <WithdrawalsTab onWithdraw={() => setWithdrawOpen(true)} onActivate={activate} />}
         {activeTab === 'team' && <TeamTab />}

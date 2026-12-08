@@ -19,6 +19,7 @@ export type AppView =
   | 'transparence' 
   | 'tools' 
   | 'outils'
+  | 'emplois'
   | 'dashboard' 
   | 'admin'
   | 'partenaire'

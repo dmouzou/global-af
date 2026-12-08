@@ -9,6 +9,7 @@ import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { LandingPage } from './components/public/LandingPage';
 import { MissionsPage } from './components/public/MissionsPage';
+import { JobsPage } from './components/public/JobsPage';
 import { AcademyPage } from './components/public/AcademyPage';
 import { AffiliationPage } from './components/public/AffiliationPage';
 import { ToolsPage } from './components/public/ToolsPage';
@@ -194,6 +195,19 @@ function AppContent() {
           />
         )}
 
+        {currentView === 'emplois' && (
+          <JobsPage
+            onGoToDashboard={() => {
+              if (currentUser) {
+                navigateToView('dashboard');
+              } else {
+                handleOpenAuth('login');
+              }
+            }}
+            onOpenAuth={handleOpenAuth}
+          />
+        )}
+
         {(currentView === 'academy' || currentView === 'academie') && (
           <AcademyPage 
             onGoToDashboard={() => {
@@ -273,7 +287,7 @@ function AppContent() {
         )}
 
         {/* Fallback to prevent blank white screens for any unmapped route */}
-        {!['landing', 'missions', 'academy', 'academie', 'affiliation', 'partenaire', 'tools', 'outils', 'transparence', 'dashboard', 'cgu', 'confidentialite', 'cookies', 'mentions'].includes(currentView) && (
+        {!['landing', 'missions', 'emplois', 'academy', 'academie', 'affiliation', 'partenaire', 'tools', 'outils', 'transparence', 'dashboard', 'cgu', 'confidentialite', 'cookies', 'mentions'].includes(currentView) && (
           <LandingPage 
             onGoToDashboard={() => {
               if (currentUser) {
@@ -293,7 +307,7 @@ function AppContent() {
       {currentView !== 'dashboard' && (
         <Footer 
           onNavigateSection={(sec) => {
-            if (['missions', 'academie', 'affiliation', 'outils', 'transparence', 'dashboard', 'cgu', 'confidentialite', 'cookies', 'mentions'].includes(sec)) {
+            if (['missions', 'emplois', 'academie', 'affiliation', 'outils', 'transparence', 'dashboard', 'cgu', 'confidentialite', 'cookies', 'mentions'].includes(sec)) {
               navigateToView(sec as AppView);
             } else {
               setCurrentView('landing');

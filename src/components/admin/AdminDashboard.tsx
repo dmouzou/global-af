@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Briefcase, ClipboardCheck, FileText, History, LayoutDashboard, Megaphone, SlidersHorizontal, RotateCcw, ScrollText, ShieldAlert, Smartphone, Users } from 'lucide-react';
+import { Briefcase, Building2, ClipboardCheck, FileText, History, LayoutDashboard, Megaphone, SlidersHorizontal, RotateCcw, ScrollText, ShieldAlert, Smartphone, Users } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { can, ROLE_LABEL } from '../../lib/staff';
 import { AdminShell, AdminNavItem } from './AdminShell';
@@ -9,6 +9,7 @@ import { AdminRefunds } from './tabs/AdminRefunds';
 import { AdminRisks } from './tabs/AdminRisks';
 import { AdminMissions } from './tabs/AdminMissions';
 import { AdminSubmissions } from './tabs/AdminSubmissions';
+import { AdminJobs } from './tabs/AdminJobs';
 import { AdminUsers } from './tabs/AdminUsers';
 import { AdminAudit } from './tabs/AdminAudit';
 import { AdminRules } from './tabs/AdminRules';
@@ -34,7 +35,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ advertiserInfo, 
       { id: 'refunds', label: 'Remboursements', icon: RotateCcw, badge: adminRefunds.filter(r => r.status === 'pending').length },
       { id: 'risks', label: 'Risques', icon: ShieldAlert },
     ] : []),
-    ...(can.content(role) ? [{ id: 'missions', label: 'Missions', icon: Briefcase }] : []),
+    ...(can.content(role) ? [{ id: 'missions', label: 'Missions', icon: Briefcase }, { id: 'jobs', label: 'Emplois', icon: Building2 }] : []),
     ...(can.moderation(role) ? [{ id: 'submissions', label: 'Preuves', icon: ClipboardCheck, badge: adminSubmissions.length }] : []),
     ...(can.support(role) ? [{ id: 'users', label: 'Membres', icon: Users }] : []),
     ...(can.admin(role) ? [
@@ -60,6 +61,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ advertiserInfo, 
       {active === 'refunds' && can.finance(role) && <AdminRefunds />}
       {active === 'risks' && can.finance(role) && <AdminRisks />}
       {active === 'missions' && can.content(role) && <AdminMissions />}
+      {active === 'jobs' && can.content(role) && <AdminJobs />}
       {active === 'submissions' && can.moderation(role) && <AdminSubmissions />}
       {active === 'users' && can.support(role) && <AdminUsers />}
       {active === 'partners' && can.admin(role) && <AdminPartners />}

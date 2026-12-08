@@ -34,6 +34,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateSection }) => {
             <h4 className="mb-4 font-display text-base font-bold text-white">Découvrir</h4>
             <ul className="text-[15px]">
               <li><button onClick={() => nav('missions')} className={link}>Micro-jobs et missions</button></li>
+              <li><button onClick={() => nav('emplois')} className={link}>Offres d'emploi</button></li>
               <li><button onClick={() => nav('academie')} className={link}>Digital Academy</button></li>
               <li><button onClick={() => nav('affiliation')} className={link}>Parrainage et affiliation</button></li>
               <li><button onClick={() => nav('outils')} className={link}>Outils IA</button></li>

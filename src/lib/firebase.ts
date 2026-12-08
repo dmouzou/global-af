@@ -235,6 +235,60 @@ export const adminReviewSubmissionCallable = httpsCallable<
   { submissionId: string; status: string }
 >(functions, 'adminReviewSubmission');
 
+// ---- Offres d'emploi (liste complète réservée au Pass, via la fonction listJobs) ----
+export interface JobPayload {
+  title: string;
+  company: string;
+  sector: string;
+  contract: string;
+  city: string;
+  remote: boolean;
+  countries: string[];
+  description: string;
+  requirements: string[];
+  salaryNote?: string;
+  applyType: string;
+  applyValue: string;
+  deadline?: string;
+  verificationNote: string;
+  status: string;
+}
+
+export interface MemberJobDTO {
+  id: string;
+  title: string;
+  company: string;
+  sector: string;
+  contract: string;
+  city: string;
+  remote: boolean;
+  description: string;
+  requirements: string[];
+  salaryNote: string | null;
+  applyType: 'email' | 'url' | 'phone';
+  applyValue: string;
+  deadline: string | null;
+  verificationNote: string;
+  publishedAtMs: number;
+}
+
+export const adminSaveJobCallable = httpsCallable<{ jobId?: string; job: JobPayload }, { jobId: string; status: string }>(
+  functions,
+  'adminSaveJob'
+);
+
+export const adminSetJobStatusCallable = httpsCallable<{ jobId: string; status: string }, { jobId: string; status: string }>(
+  functions,
+  'adminSetJobStatus'
+);
+
+export const listJobsCallable = httpsCallable<Record<string, never>, { jobs: MemberJobDTO[] }>(functions, 'listJobs');
+
+export const reportJobCallable = httpsCallable<
+  { jobId: string; reason: string; comment?: string },
+  { reported: boolean; reportCount: number }
+>(functions, 'reportJob');
+
 export const adminEnsureCountriesCallable = httpsCallable<Record<string, never>, { created: string[] }>(
   functions,
   'adminEnsureCountries'
